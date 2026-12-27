@@ -254,7 +254,7 @@ function r2Draw(){
   const q=R2[r2i];$('r2nu').innerHTML='<small></small><span></span>';$('r2nu').children[0].textContent=!q?'R2dio':r2On?'Spelas nu':'Pausad';$('r2nu').children[1].textContent=q?q.t:'Inga låtar än';
   $('r2pi').setAttribute('d',r2On?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z');
   const l=$('r2l'),y=l.scrollTop;l.textContent='';if(!R2.length){const p=document.createElement('p');p.textContent='Inga låtar än';l.append(p)}
-  R2.forEach((q,i)=>{const b=document.createElement('button'),a=document.createElement('i'),t=document.createElement('b'),e=document.createElement('em');b.className=i===r2i?'on':'';a.textContent=i===r2i?'♪':'';t.textContent=q.t;e.textContent=(q.b?'Boss ':'')+(q.d?mmss(q.d):'');b.append(a,t,e);b.onclick=()=>{musGo=true;r2Set(i,true)};l.append(b)});l.scrollTop=y;
+  R2.forEach((q,i)=>{const b=document.createElement('button'),a=document.createElement('i'),t=document.createElement('b'),e=document.createElement('em');b.className=i===r2i?'on':'';a.textContent=i===r2i?'♪':'';t.textContent=q.t;e.textContent=q.d?mmss(q.d):'';b.append(a,t,e);b.onclick=()=>{musGo=true;r2Set(i,true)};l.append(b)});l.scrollTop=y;
 }
 let r2Len=false;async function r2Lengths(){ // hämtar speltiderna första gången radion öppnas
   if(r2Len)return;r2Len=true;for(const q of R2.slice(0,40))if(!q.d){await new Promise(ok=>{const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>{q.d=a.duration;ok()};a.onerror=ok;setTimeout(ok,4000);a.src=q.u});if(r2Open())r2Draw()}
