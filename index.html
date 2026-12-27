@@ -673,12 +673,12 @@ function spawnWorld(){
   for(let x=2040;x<9750;x+=20+sr()*42){if(x>6020&&x<8900)continue;for(let q=0;q<5;q++){const y0=x>8000?560:480+sr()*480|0;if(solid(x,y0)||y0<surf[x|0]+90||inBase(x,y0))continue;const y=gy(x,y0);if(y-y0>150||POOLS.some(p=>x>p.x-8&&x<p.x+p.w+8&&y>p.y-60&&y<p.y+60))continue;shr.push({x:x|0,y,h:5+sr()*8,p:sr()*6});break}}
   const G=(...a)=>a.forEach(([x,y])=>pick.push({k:'gem',x,y,p:x*.1}));
   const arc=(cx,cy,n,s,a)=>{for(let i=0;i<n;i++){const u=n>1?i/(n-1)*2-1:0;G([cx+u*s,cy-(1-u*u)*a])}};
-  for(const [cx,cy,R] of ISL)arc(cx,cy-20,R>50?4:3,R*.6,10);
-  arc(370,360,3,30,8);arc(1060,400,3,40,10);arc(1450,420,3,36,8);arc(1900,390,3,30,8);
-  G([2049,548],[2150,650]);arc(2400,780,4,60,20);arc(2305,715,3,24,6);arc(2800,560,4,50,10);arc(3085,630,3,50,14);arc(3380,560,4,50,8);arc(3590,665,3,20,8);
-  arc(2767,775,3,18,6);arc(2900,960,4,60,8);arc(3210,945,4,60,14);arc(3480,980,4,50,6);arc(3870,830,5,50,14);
-  arc(4295,690,3,36,6);arc(4455,745,3,36,6);arc(4790,718,4,46,6);arc(5270,702,5,50,6);arc(5768,775,2,14,0);arc(5902,615,2,14,0);arc(5990,500,3,30,20);
-  arc(6120,410,3,36,8);arc(6560,480,4,50,8);arc(6970,350,3,30,10);arc(7110,330,3,30,10);arc(7260,370,3,30,10);arc(7780,345,3,30,8);arc(8300,315,4,40,8);arc(8640,430,3,30,8);
+  ISL.forEach(([cx,cy,R],i)=>{if(i%3!==1)arc(cx,cy-20,3,14,9)});
+  arc(370,360,3,30,8);arc(1900,390,3,30,8);
+  arc(2400,780,4,60,20);arc(3085,630,3,50,14);
+  arc(2767,775,3,18,6);arc(3210,945,4,60,14);arc(3870,830,5,50,14);
+  arc(4295,690,3,36,6);arc(4790,718,4,46,6);arc(5270,702,5,50,6);arc(5990,500,3,30,20);
+  arc(6560,480,4,50,8);arc(7110,330,3,30,10);arc(7780,345,3,30,8);arc(8640,430,3,30,8);
   gemTot=pick.length;pick.push({k:'liv',x:1800,y:112,p:1},{k:'liv',x:2767,y:750,p:3});
   const K=(k,x,y)=>pick.push({k,x,y:gy(x,y)-9,p:x}),Q=(id,x,y)=>pick.push({k:'w',id,x,y:gy(x,y)-14,p:x});
   Q('kulspruta',640,330);Q('granat',1080,400);Q('hagel',1700,360);Q('minigun',3590,640);Q('raket',4455,740);
@@ -1489,9 +1489,9 @@ let angBild='';
 function gubDraw(){const e=$('gubr');e.textContent='';GUB.forEach((q,i)=>{const b=document.createElement('button'),c=portratt(i),t=document.createElement('span');t.textContent=q.n;b.className=i===gub?'on':'';b.append(c,t);b.onclick=()=>{store.set('gub',gub=i);gubDraw()};e.append(b)})}
 function banDraw(){gubDraw();
   const r=$('banr');r.textContent='';
-  for(const [qi,q] of BANOR.entries()){q.klar=oppen(qi);const k=document.createElement('button');k.className='kort'+(q.klar?'':' last');const rn=k=>q.id==='angen'?k+'2':k+'_'+q.id,t=+store.get(rn('best'),0),g=+store.get(rn('gem'),0);
+  for(const [qi,q] of BANOR.entries()){q.klar=oppen(qi);const k=document.createElement('button');k.className='kort'+(q.klar?'':' last');const rn=k=>q.id==='angen'?k+'2':k+'_'+q.id,t=+store.get(rn('best'),0),g=+store.get('kri_'+q.id,0);
     k.innerHTML='<i></i>'+(q.klar?'':LAS)+'<b></b><span></span>';k.children[0].style.backgroundImage=IMG['bana_'+q.id]?`url(${IMG['bana_'+q.id]})`:q.klar?`url(${angBild})`:`linear-gradient(${q.f[0]} 25%,${q.f[1]} 62%,${q.f[2]} 63%)`;
-    k.querySelector('b').textContent=q.n;const e=k.querySelector('span');if(!q.klar)e.textContent='Klara '+BANOR[qi-1].n+' först';else if(!t)e.textContent={angen:'Dags för småkryp!',djungeln:'Dags för machete!',grottan:'Fram med ficklampan!',boet:'Akta dig för krypen!',tornet:'Smyg förbi ljuset!',snolandet:'Ta på dig mössan!',k2d:'Mot toppen!',mars:'Vi är inte ensamma!',rymden:'Sista striden!'}[q.id];else{e.innerHTML='<u></u><u></u><u><svg viewBox="0 0 22 16"><path d="M1 12C1 5 5 1 11 1s10 4 10 11l-1 3H2z" fill="#120c10"/><path d="M3 11c0-5 3-8 8-8s8 3 8 8z" fill="#7fae3f"/><path d="M5 9c.5-3 2.500-4.500 5-4.700" stroke="#c9ec86" stroke-width="1.600" fill="none"/><path d="M2 11h18v2H2z" fill="#4d7426"/></svg><em></em></u>';e.children[0].textContent=fmt(t);e.children[1].textContent=g?'◆ '+g+'/'+store.get('tot_'+q.id,159):'';const l=store.get(rn('liv'),'');if(l)e.querySelector('em').textContent=l;else e.children[2].remove()}
+    k.querySelector('b').textContent=q.n;const e=k.querySelector('span');if(!q.klar)e.textContent='Klara '+BANOR[qi-1].n+' först';else if(!t)e.textContent={angen:'Dags för småkryp!',djungeln:'Dags för machete!',grottan:'Fram med ficklampan!',boet:'Akta dig för krypen!',tornet:'Smyg förbi ljuset!',snolandet:'Ta på dig mössan!',k2d:'Mot toppen!',mars:'Vi är inte ensamma!',rymden:'Sista striden!'}[q.id];else{e.innerHTML='<u></u><u></u><u><svg viewBox="0 0 22 16"><path d="M1 12C1 5 5 1 11 1s10 4 10 11l-1 3H2z" fill="#120c10"/><path d="M3 11c0-5 3-8 8-8s8 3 8 8z" fill="#7fae3f"/><path d="M5 9c.5-3 2.500-4.500 5-4.700" stroke="#c9ec86" stroke-width="1.600" fill="none"/><path d="M2 11h18v2H2z" fill="#4d7426"/></svg><em></em></u>';e.children[0].textContent=fmt(t);e.children[1].textContent=g?'◆ '+g+'/'+store.get('ant_'+q.id,0):'';const l=store.get(rn('liv'),'');if(l)e.querySelector('em').textContent=l;else e.children[2].remove()}
     if(q.klar)k.onclick=()=>spela(q.id);else k.setAttribute('aria-disabled','true');r.append(k)}
 }
 const banGo=d=>{const r=$('banr'),s=r.children[1].offsetLeft-r.children[0].offsetLeft;r.scrollTo({left:(round(r.scrollLeft/s)+d*max(1,floor((r.clientWidth+s*.1)/s)))*s})};$('banv').onclick=()=>banGo(-1);$('banh').onclick=()=>banGo(1);
@@ -1523,7 +1523,7 @@ const langt=()=>LV.flagga?clamp(round((4676-pl.y)/(4676-PORT.y)*100),0,99):clamp
 function gameOver(){state='over';clearInput();$('toast').style.opacity=0;$('red').style.opacity=0;if(jetGain)jetGain.gain.value=0;
   $('oTxt').innerHTML='<b>'+(BOSS.on&&BOSS.q?`${LV.bn} hade ${ceil(BOSS.q.hp/BOSS.q.mx*100)} % kvar`:`Du kom ${langt()} % ${LV.flagga?'av vägen upp':'av banan'}`)+'</b>'+rader([['Tid',fmt(time)],['Kristaller',`${gems} av ${gemTot}`]]);show('over')}
 const rader=l=>l.map(([a,b,g])=>`<span${g?' class="guld"':''}><i>${a}</i><u>${b}</u></span>`).join('');
-function win(){state='win';if(lives>+store.get(rk('liv'),0))store.set(rk('liv'),lives);store.set('tot_'+LV.id,gemTot);$('red').style.opacity=0;$('toast').style.opacity=0;clearInput();if(jetGain)jetGain.gain.value=0;sfx.win();const b=+store.get(rk('best'),0),nb=!b||time<b,bi=BANOR.findIndex(q=>q.id===LV.id),nq=BANOR[bi+1],ny=nq&&!oppen(bi+1);if(nb)store.set(rk('best'),time.toFixed(2));if(gems>+store.get(rk('gem'),0))store.set(rk('gem'),gems);
+function win(){state='win';if(lives>+store.get(rk('liv'),0))store.set(rk('liv'),lives);store.set('ant_'+LV.id,gemTot);$('red').style.opacity=0;$('toast').style.opacity=0;clearInput();if(jetGain)jetGain.gain.value=0;sfx.win();const b=+store.get(rk('best'),0),nb=!b||time<b,bi=BANOR.findIndex(q=>q.id===LV.id),nq=BANOR[bi+1],ny=nq&&!oppen(bi+1);if(nb)store.set(rk('best'),time.toFixed(2));if(gems>+store.get('kri_'+LV.id,0))store.set('kri_'+LV.id,gems);
   $('wTxt').innerHTML=rader([nb&&['Nytt rekord!','★',1],['Tid',fmt(time)],!nb&&['Rekord',fmt(b)],['Kristaller',`${gems} av ${gemTot}`],['Monster',kills],['Liv kvar',lives]].filter(Boolean))+(ny?`<b>${nq.n} är upplåst!</b>`:nq?'':BANOR.every((q,i)=>klarad(i))?'<b>Du har klarat alla banor!</b>':'');$('wNx').style.display=nq?'':'none';if(nq){$('wNx').onclick=()=>spela(nq.id)}setTimeout(()=>show('win'),500)}
 $('mStart').onclick=()=>{initAudio();banDraw();$('banor').classList.add('show');let i=BANOR.length-1;while(i>0&&!oppen(i))i--;$('banr').scrollLeft=ALLA||!i?0:max(0,$('banr').children[i].offsetLeft-$('banr').clientWidth*.4)};$('pGo').onclick=resume;$('pRe').onclick=start;$('wRe').onclick=$('oRe').onclick=start;$('pMe').onclick=$('wMe').onclick=$('oMe').onclick=toMenu;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();for(const a of [rA,rB]){a.pause();a.volume=0}}});
@@ -1623,8 +1623,10 @@ function fyllBana(){ // lägger ut fiender, kristaller och saker längs vägen
   const zon=(x,y)=>{const z=ZONES.find(z=>z.id!=='sist'&&x>z.x0&&x<z.x1&&abs(y-(DOORS[z.d].y+50))<230);return z?z.id:x>7800&&x<8740&&!LV.flagga?'sist':undefined};
   const slut=LV.flagga?L0-60:L0-60;
   // kristaller
-  for(let s=170,i=0;s<slut;s+=LV.flagga?135:175,i++){const [x,y]=vid(s),n=3+(i%3===0),w=n*11;for(let q=0;q<n;q++){const u=q/(n-1)*2-1,X=x+u*w*.8,Y=y-10-(1-u*u)*12;let k=0;while(!ledig(X,Y+k)&&k>-90)k-=6;if(ledig(X,Y+k))pick.push({k:'gem',x:X,y:Y+k,p:X*.1})}}
-  for(const [cx,cy,r] of ISL)for(let q=-1;q<2;q++)if(ledig(cx+q*r*.5,cy-22))pick.push({k:'gem',x:cx+q*r*.5,y:cy-22,p:q});
+  // glest längs vägen i olika former, mer där det krävs en omväg
+  const FORM=[[[-26,-62],[0,-74],[26,-62]],[[0,-30],[0,-46],[0,-62],[0,-78]],[[-12,-40],[12,-40],[0,-52],[0,-28]],[[-30,-24],[-10,-40],[10,-56],[30,-72]],[[-10,-10],[10,-10]]];
+  for(let s=330,i=0;s<slut;i++){const [x,y]=vid(s);if(!ISL.some(q=>abs(q[0]-x)<q[2]+60&&abs(q[1]-y)<130))for(const [a,b] of FORM[(i*3+LV.n.length)%5]){let Y=y+b;while(!ledig(x+a,Y)&&Y<y-8)Y+=6;if(ledig(x+a,Y)&&!pick.some(p=>hypot(p.x-x-a,p.y-Y)<9))pick.push({k:'gem',x:x+a,y:Y,p:x*.1})}s+=(LV.flagga?250:390)+N2[(i*37+LV.n.length*11)&255]*1.1}
+  ISL.forEach(([cx,cy,r],i)=>{if(i%3!==1)for(let q=-1;q<2;q++)if(ledig(cx+q*13,cy-22))pick.push({k:'gem',x:cx+q*13,y:cy-22-(q?0:9),p:q})});
   if(LV.sido)for(const [x,y] of LV.sido)for(let q=-2;q<3;q++)if(ledig(x+q*20,y))pick.push({k:'gem',x:x+q*20,y,p:q});
   gemTot=pick.length;for(const [x,y] of LV.liv)pick.push({k:'liv',x,y,p:x});
   const lagg=(k,s,o)=>{for(let d=0;d<260;d+=13){const [x,y]=vid(clamp(s+(d%2?-d:d),0,slut)),Y=gy(x,y)-(k==='w'?14:9);if(ledig(x,Y-4)&&!iv(x,Y)&&!pigg(x)&&Y-y<300){pick.push({k,x,y:Y,p:x,...o});return}}};
