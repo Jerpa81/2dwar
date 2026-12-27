@@ -223,13 +223,18 @@ const r2Songs=()=>R2.filter(q=>!q.b);
 function r2Set(i,go){ // byt låt
   if(!R2.length)return;r2i=(i+R2.length)%R2.length;const q=R2[r2i];rA.src=q.u;rA.volume=0;store.set('trk',q.u);if(go){r2On=true;store.set('r2on',1)}r2Draw();
 }
-function r2Step(d){if(!R2.length)return;let i=r2i;for(let k=0;k<R2.length;k++){i=(i+d+R2.length)%R2.length;if(!R2[i].b)break}r2Set(i,true)}
+function r2Step(d,alla){if(!R2.length)return;let i=r2i;for(let k=0;k<R2.length;k++){i=(i+d+R2.length)%R2.length;if(alla||!R2[i].b)break}r2Set(i,true)}
 rA.onended=()=>{const n=r2Songs().length;if(n<2&&!R2[r2i].b){rA.currentTime=0;rA.play().catch(()=>{})}else r2Step(1)};
 rA.onplaying=()=>{r2Err=0};rA.onerror=()=>{if(rA.src&&++r2Err<R2.length)r2Step(1)};
-async function r2Load(){
+async function r2Hamta(){let l=[];
   // på en server med php listar r2dio.php låtarna, annars (GitHub) läses filnamnen ur r2dio.json
-  if(!/\.github\.io$/.test(location.hostname))try{const f=await fetch('r2dio.php',{cache:'no-store'});if(f.ok)R2=(await f.json()).filter(q=>q&&q.u)}catch(e){}
-  if(!R2.length)try{const f=await fetch('r2dio.json',{cache:'no-cache'});if(f.ok)R2=(await f.json()).filter(q=>typeof q==='string').map(f=>{const t=f.replace(/\.[^.]+$/,'');return{u:'musik/'+encodeURIComponent(f),t:t.replace(/^boss[\s_-]*/i,'').replace(/^\d+[\s_.-]+/,'').replace(/_/g,' ').trim()||'Boss',b:/^boss/i.test(t)}})}catch(e){}
+  if(!/\.github\.io$/.test(location.hostname))try{const f=await fetch('r2dio.php',{cache:'no-store'});if(f.ok)l=(await f.json()).filter(q=>q&&q.u)}catch(e){}
+  if(!l.length)try{const f=await fetch('r2dio.json',{cache:'no-cache'});if(f.ok)l=(await f.json()).filter(q=>typeof q==='string').map(f=>{const t=f.replace(/\.[^.]+$/,'');return{u:'musik/'+encodeURIComponent(f),t:t.replace(/^boss[\s_-]*/i,'').replace(/^\d+[\s_.-]+/,'').replace(/_/g,' ').trim()||'Boss',b:/^boss/i.test(t)}})}catch(e){}
+  return l}
+async function r2Nya(){ // nya låtar dyker upp utan att sidan laddas om
+  const l=await r2Hamta(),f=l=>l.map(q=>q.u).join();if(!l.length||f(l)===f(R2))return;const u=R2[r2i]&&R2[r2i].u,i=l.findIndex(q=>q.u===u);R2=l;bossU='';const b=l.find(q=>q.b);if(b&&!BOSS.on)rB.src=b.u;if(i>=0)r2i=i;else{r2i=max(0,l.findIndex(q=>!q.b));rA.src=R2[r2i].u}r2Draw()}
+async function r2Load(){
+  R2=await r2Hamta();
   if(!R2.length)for(const [u,t,b] of [['musik-ang.mp3','Ängen',false],['musik-strid.mp3','Strid',true]])await new Promise(ok=>{const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>{R2.push({u,t,b,d:a.duration});ok()};a.onerror=ok;setTimeout(ok,4000);a.src=u});
   const b=R2.find(q=>q.b);if(b)rB.src=b.u;
   if(R2.length){const l=R2.findIndex(q=>q.u===store.get('trk','')),f=R2.findIndex(q=>!q.b);r2i=l>=0?l:max(0,f);rA.src=R2[r2i].u}
@@ -1522,8 +1527,8 @@ function win(){state='win';if(lives>+store.get(rk('liv'),0))store.set(rk('liv'),
   $('wTxt').innerHTML=rader([nb&&['Nytt rekord!','★',1],['Tid',fmt(time)],!nb&&['Rekord',fmt(b)],['Kristaller',`${gems} av ${gemTot}`],['Monster',kills],['Liv kvar',lives]].filter(Boolean))+(ny?`<b>${nq.n} är upplåst!</b>`:nq?'':BANOR.every((q,i)=>klarad(i))?'<b>Du har klarat alla banor!</b>':'');$('wNx').style.display=nq?'':'none';if(nq){$('wNx').onclick=()=>spela(nq.id)}setTimeout(()=>show('win'),500)}
 $('mStart').onclick=()=>{initAudio();banDraw();$('banor').classList.add('show');let i=BANOR.length-1;while(i>0&&!oppen(i))i--;$('banr').scrollLeft=ALLA||!i?0:max(0,$('banr').children[i].offsetLeft-$('banr').clientWidth*.4)};$('pGo').onclick=resume;$('pRe').onclick=start;$('wRe').onclick=$('oRe').onclick=start;$('pMe').onclick=$('wMe').onclick=$('oMe').onclick=toMenu;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();for(const a of [rA,rB]){a.pause();a.volume=0}}});
-document.querySelectorAll('.r2b').forEach(b=>b.onclick=()=>{initAudio();r2Draw();$('r2').classList.add('show')});
-$('r2x').onclick=()=>$('r2').classList.remove('show');$('r2f').onclick=()=>r2Step(-1);$('r2n').onclick=()=>r2Step(1);
+document.querySelectorAll('.r2b').forEach(b=>b.onclick=()=>{initAudio();r2Draw();r2Nya();$('r2').classList.add('show')});
+$('r2x').onclick=()=>$('r2').classList.remove('show');$('r2f').onclick=()=>r2Step(-1,1);$('r2n').onclick=()=>r2Step(1,1);
 $('r2p').onclick=()=>{r2On=!r2On;store.set('r2on',r2On?1:0);r2Draw()};
 for(const [ids,get,put] of [[['vM','iM'],()=>volM,v=>{volM=v;store.set('volm',v)}],[['vS','iS'],()=>volS,v=>{volS=v;sound=v>0;store.set('vols',v);if(sfxG)sfxG.gain.value=.7*v}]]){const E=ids.map($),d=()=>E.forEach(e=>{e.value=round(get()*100);e.style.setProperty('--v',e.value+'%')});d();for(const e of E){e.oninput=()=>{put(e.value/100);d()};if(ids[0]==='vS')e.onchange=()=>{initAudio();sfx.rifle()}}}
 const FKR={"heli_r": {"o": [239, 110, 1251, 136], "d": null, "n": 872, "a": [2, 2, 450, 49]}, "heli": {"o": [23, 33, 1377, 932], "d": [750, 380, 1045, 730], "n": 0, "a": [2, 55, 496, 336]}, "snoheli_r": {"o": [346, 13, 1117, 140], "d": null, "n": 893, "a": [2, 395, 402, 50]}, "snoheli": {"o": [92, 13, 1310, 949], "d": [730, 345, 1005, 640], "n": 0, "a": [2, 449, 472, 342]}, "snojet": {"o": [90, 16, 1314, 931], "d": [725, 327, 1000, 620], "n": 0, "a": [2, 795, 473, 335]}, "rymd": {"o": [104, 9, 1290, 928], "d": [727, 322, 990, 615], "n": 0, "a": [2, 1134, 464, 334]}};
